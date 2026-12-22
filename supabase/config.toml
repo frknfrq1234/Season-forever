@@ -1,0 +1,14 @@
+# Supabase CLI configuration (used when deploying with the CLI and by the local test backend).
+project_id = "season-forever"
+
+[auth]
+enable_signup = false
+
+[functions.payments]
+verify_jwt = false
+
+[functions.razorpay-webhook]
+verify_jwt = false
+
+[functions.admin-users]
+verify_jwt = false

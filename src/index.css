@@ -1,0 +1,241 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-forest-950: #07170f;
+  --color-forest-900: #0d2a1f;
+  --color-forest-800: #133a2b;
+  --color-forest-700: #1b4d39;
+  --color-forest-600: #2a664c;
+  --color-forest-100: #dbe7e0;
+  --color-gold-200: #f1e1b6;
+  --color-gold-300: #e6cd91;
+  --color-gold-400: #d6b266;
+  --color-gold-500: #c09342;
+  --color-gold-600: #9c742c;
+  --color-gold-700: #7c5b1f;
+  --color-cream-50: #fdfbf6;
+  --color-cream-100: #f8f3e8;
+  --color-cream-200: #efe6d2;
+  --color-cream-300: #e2d5b7;
+  --color-ink-900: #1f201c;
+  --color-ink-700: #3d3f38;
+  --color-ink-500: #676a60;
+  --color-ink-400: #8b8e83;
+  --color-veg: #2e7d32;
+  --color-nonveg: #a3362b;
+
+  --font-display: 'Cormorant Garamond Variable', 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Manrope Variable', 'Manrope', ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-soft: 0 1px 2px rgb(13 42 31 / 0.06), 0 8px 30px -12px rgb(13 42 31 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(13 42 31 / 0.08), 0 24px 48px -20px rgb(13 42 31 / 0.35);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-cream-100 font-sans text-ink-700 antialiased;
+    font-feature-settings: 'ss01', 'cv11';
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display text-forest-900;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    text-wrap: balance;
+  }
+  /* Cormorant defaults to old-style figures, which make 1 and 0 hard to read in prices and counts. */
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-variant-numeric: lining-nums;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-gold-500);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--color-gold-300);
+    color: var(--color-forest-950);
+  }
+  input,
+  select,
+  textarea {
+    font-size: 16px; /* prevents iOS zoom-on-focus */
+  }
+  @media (min-width: 768px) {
+    input,
+    select,
+    textarea {
+      font-size: 0.9375rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+  .btn {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-transparent px-5 py-2.5 text-sm font-semibold tracking-wide whitespace-nowrap transition duration-200 select-none disabled:pointer-events-none disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply bg-forest-800 text-cream-50 hover:bg-forest-700 active:bg-forest-900;
+  }
+  .btn-gold {
+    @apply bg-gold-400 text-forest-950 shadow-soft hover:bg-gold-300 active:bg-gold-500;
+  }
+  .btn-outline {
+    @apply border-forest-800/25 text-forest-900 hover:border-forest-800/60 hover:bg-forest-800/5;
+  }
+  .btn-outline-light {
+    @apply border-cream-50/40 text-cream-50 hover:border-cream-50 hover:bg-cream-50/10;
+  }
+  .btn-ghost {
+    @apply text-forest-900 hover:bg-forest-800/8;
+  }
+  .btn-danger {
+    @apply bg-nonveg text-cream-50 hover:bg-[#8d2d23];
+  }
+  .btn-danger-outline {
+    @apply border-nonveg/40 text-nonveg hover:bg-nonveg/8;
+  }
+  .btn-sm {
+    @apply min-h-9 px-3.5 py-1.5 text-[13px];
+  }
+  .btn-lg {
+    @apply min-h-12 px-7 py-3 text-[15px];
+  }
+  .icon-btn {
+    @apply inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full transition hover:bg-forest-800/8 disabled:opacity-40;
+  }
+  .card {
+    @apply rounded-2xl border border-cream-300/70 bg-cream-50 shadow-soft;
+  }
+  .field-label {
+    @apply mb-1.5 block text-[13px] font-semibold text-forest-900;
+  }
+  .field {
+    @apply block w-full min-w-0 rounded-xl border border-cream-300 bg-white px-3.5 py-2.5 text-ink-900 shadow-xs transition placeholder:text-ink-400 focus:border-gold-500 focus:ring-3 focus:ring-gold-300/40 focus:outline-none disabled:bg-cream-100 disabled:text-ink-500;
+  }
+  .field-hint {
+    @apply mt-1 text-xs text-ink-500;
+  }
+  .eyebrow {
+    @apply text-[11px] font-bold tracking-[0.28em] text-gold-600 uppercase;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap;
+  }
+  .prose-policy p {
+    @apply mb-4 leading-relaxed whitespace-pre-line;
+  }
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom), 0.75rem);
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -400px 0;
+  }
+  100% {
+    background-position: 400px 0;
+  }
+}
+.skeleton {
+  background: linear-gradient(90deg, var(--color-cream-200) 0px, var(--color-cream-100) 200px, var(--color-cream-200) 400px);
+  background-size: 800px 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@keyframes slide-in-right {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+@keyframes slide-in-left {
+  from {
+    transform: translateX(-24px);
+    opacity: 0;
+  }
+}
+@keyframes kenburns {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.12);
+  }
+}
+dialog[open] {
+  animation: dialog-in 0.22s ease-out;
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes ring-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgb(214 178 102 / 0.55);
+  }
+  100% {
+    box-shadow: 0 0 0 14px rgb(214 178 102 / 0);
+  }
+}
+.pulse-ring {
+  animation: ring-pulse 1.6s ease-out infinite;
+}
+
+/* Receipts are rendered directly under <body> and are the only thing printed while present. */
+.print-root {
+  display: none;
+}
+@media print {
+  body:has(> .print-root) > *:not(.print-root) {
+    display: none !important;
+  }
+  body:has(> .print-root) {
+    background: #fff;
+  }
+  .print-root {
+    display: block;
+    width: 72mm;
+    color: #000;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  dialog::backdrop {
+    display: none;
+  }
+}
