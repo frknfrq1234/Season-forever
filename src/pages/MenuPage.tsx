@@ -5,9 +5,10 @@ import { cx, EmptyState, ErrorState, Switch } from '@/components/ui'
 import { useMenu, useSettings } from '@/hooks/useSite'
 import { money } from '@/lib/format'
 import { openStatus } from '@/lib/hours'
+import { isPreview } from '@/lib/preview'
 
 export default function MenuPage() {
-  usePageMeta('Menu & online ordering', 'Browse our menu and order online for takeaway or delivery.')
+  usePageMeta(isPreview ? 'Menu' : 'Menu & online ordering', isPreview ? 'Browse our menu.' : 'Browse our menu and order online for takeaway or delivery.')
   const { data: menu, isLoading, error, refetch } = useMenu()
   const { settings } = useSettings()
   const [vegOnly, setVegOnly] = useState(false)
@@ -48,7 +49,9 @@ export default function MenuPage() {
     document.getElementById(window.location.hash.slice(1))?.scrollIntoView()
   }, [menu])
 
-  const notice = !settings.accept_online_orders
+  const notice = isPreview
+    ? null
+    : !settings.accept_online_orders
     ? 'Online ordering is paused at the moment. You can still browse the menu.'
     : status && !status.open && !settings.accept_orders_outside_hours
       ? `We are closed right now (${status.label.replace('Closed · ', '')}). Add dishes to your cart and order when we open.`
@@ -56,8 +59,8 @@ export default function MenuPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Order online" title="Our menu" image="/images/hero-feast.webp">
-        {settings.delivery_enabled && (
+      <PageHeader eyebrow={isPreview ? 'Our kitchen' : 'Order online'} title="Our menu" image="/images/hero-feast.webp">
+        {!isPreview && settings.delivery_enabled && (
           <p>
             Delivery {Number(settings.delivery_charge) > 0 ? money(settings.delivery_charge, settings.currency_code) : 'free'}
             {settings.free_delivery_above ? ` · free above ${money(settings.free_delivery_above, settings.currency_code)}` : ''}
@@ -65,7 +68,7 @@ export default function MenuPage() {
             {settings.takeaway_enabled ? ' · Takeaway available' : ''}
           </p>
         )}
-        {settings.delivery_note && <p>{settings.delivery_note}</p>}
+        {!isPreview && settings.delivery_note && <p>{settings.delivery_note}</p>}
       </PageHeader>
 
       <div className="sticky top-16 z-20 border-b border-cream-300 bg-cream-100/95 backdrop-blur">

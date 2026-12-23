@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { useSettings } from '@/hooks/useSite'
 import { hoursSummary } from '@/lib/hours'
 import { safeUrl, telLink, whatsappLink } from '@/lib/links'
+import { isPreview } from '@/lib/preview'
 import { Logo } from '../shared'
 import { SocialIcon, WhatsAppIcon } from '../shared/icons'
 
@@ -42,14 +43,14 @@ export function Footer() {
           <p className="eyebrow mb-4 text-gold-300">Explore</p>
           <ul className="space-y-2.5 text-sm">
             {[
-              ['/menu', 'Menu & online order'],
+              ['/menu', isPreview ? 'Menu' : 'Menu & online order'],
               ['/rooms', 'Rooms & suites'],
               ['/reserve', 'Reserve a table'],
               ['/gallery', 'Gallery'],
               ['/reviews', 'Guest reviews'],
               ['/my', 'Track orders & bookings'],
-              ['/contact', 'Contact & enquiries'],
-            ].map(([to, label]) => (
+              ['/contact', isPreview ? 'Contact' : 'Contact & enquiries'],
+            ].filter(([to]) => !isPreview || (to !== '/reserve' && to !== '/my')).map(([to, label]) => (
               <li key={to}>
                 <Link to={to} className="hover:text-gold-300">
                   {label}

@@ -7,10 +7,11 @@ import { EmptyState, ErrorState, Field } from '@/components/ui'
 import { useRooms, useSettings } from '@/hooks/useSite'
 import { rpc } from '@/lib/api'
 import { addDays, formatDate, formatTime, money, plural, todayIn } from '@/lib/format'
+import { isPreview } from '@/lib/preview'
 import type { RoomSearchResult } from '@/lib/types'
 
 export default function Rooms() {
-  usePageMeta('Rooms & suites', 'Check availability and book a comfortable room online.')
+  usePageMeta('Rooms & suites', isPreview ? 'Browse our rooms.' : 'Check availability and book a comfortable room online.')
   const { settings } = useSettings()
   const [params, setParams] = useSearchParams()
   const today = todayIn(settings.timezone)
@@ -44,42 +45,44 @@ export default function Rooms() {
         {settings.stay_body}
       </PageHeader>
       <div className="container-page">
-        <form onSubmit={submit} className="card relative z-10 -mt-6 grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_8rem_8rem_auto] lg:items-end">
-          <Field label="Check-in">
-            <input
-              className="field"
-              type="date"
-              required
-              min={today}
-              max={addDays(today, settings.max_advance_days)}
-              value={form.checkIn}
-              onChange={(e) => {
-                const value = e.target.value
-                setForm((f) => ({ ...f, checkIn: value, checkOut: value && (!f.checkOut || f.checkOut <= value) ? addDays(value, 1) : f.checkOut }))
-              }}
-            />
-          </Field>
-          <Field label="Check-out">
-            <input className="field" type="date" required min={form.checkIn ? addDays(form.checkIn, 1) : addDays(today, 1)} value={form.checkOut} onChange={(e) => setForm((f) => ({ ...f, checkOut: e.target.value }))} />
-          </Field>
-          <Field label="Adults">
-            <select className="field" value={form.adults} onChange={(e) => setForm((f) => ({ ...f, adults: Number(e.target.value) }))}>
-              {[1, 2, 3, 4, 5, 6].map((n) => (
-                <option key={n}>{n}</option>
-              ))}
-            </select>
-          </Field>
-          <Field label="Children">
-            <select className="field" value={form.children} onChange={(e) => setForm((f) => ({ ...f, children: Number(e.target.value) }))}>
-              {[0, 1, 2, 3, 4].map((n) => (
-                <option key={n}>{n}</option>
-              ))}
-            </select>
-          </Field>
-          <button type="submit" className="btn btn-gold btn-lg sm:col-span-2 lg:col-span-1">
-            <Search className="size-4" /> Check availability
-          </button>
-        </form>
+        {!isPreview && (
+          <form onSubmit={submit} className="card relative z-10 -mt-6 grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_8rem_8rem_auto] lg:items-end">
+            <Field label="Check-in">
+              <input
+                className="field"
+                type="date"
+                required
+                min={today}
+                max={addDays(today, settings.max_advance_days)}
+                value={form.checkIn}
+                onChange={(e) => {
+                  const value = e.target.value
+                  setForm((f) => ({ ...f, checkIn: value, checkOut: value && (!f.checkOut || f.checkOut <= value) ? addDays(value, 1) : f.checkOut }))
+                }}
+              />
+            </Field>
+            <Field label="Check-out">
+              <input className="field" type="date" required min={form.checkIn ? addDays(form.checkIn, 1) : addDays(today, 1)} value={form.checkOut} onChange={(e) => setForm((f) => ({ ...f, checkOut: e.target.value }))} />
+            </Field>
+            <Field label="Adults">
+              <select className="field" value={form.adults} onChange={(e) => setForm((f) => ({ ...f, adults: Number(e.target.value) }))}>
+                {[1, 2, 3, 4, 5, 6].map((n) => (
+                  <option key={n}>{n}</option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Children">
+              <select className="field" value={form.children} onChange={(e) => setForm((f) => ({ ...f, children: Number(e.target.value) }))}>
+                {[0, 1, 2, 3, 4].map((n) => (
+                  <option key={n}>{n}</option>
+                ))}
+              </select>
+            </Field>
+            <button type="submit" className="btn btn-gold btn-lg sm:col-span-2 lg:col-span-1">
+              <Search className="size-4" /> Check availability
+            </button>
+          </form>
+        )}
 
         <p className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-ink-500">
           <span className="inline-flex items-center gap-1.5">
@@ -97,7 +100,7 @@ export default function Rooms() {
         </p>
 
         <div className="py-8">
-          {!settings.accept_room_bookings && (
+          {!isPreview && !settings.accept_room_bookings && (
             <p className="mb-6 rounded-2xl border border-gold-400/50 bg-gold-200/40 px-5 py-3 text-sm font-semibold text-gold-700">
               Online booking is paused at the moment. Please contact us to reserve a room.
             </p>

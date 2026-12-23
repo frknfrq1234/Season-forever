@@ -10,11 +10,12 @@ import { friendlyError, rpc } from '@/lib/api'
 import { hoursSummary } from '@/lib/hours'
 import { CATEGORY_LABELS } from '@/lib/labels'
 import { safeUrl, telLink, whatsappLink } from '@/lib/links'
+import { isPreview } from '@/lib/preview'
 import { guestDetails, rememberGuest } from '@/lib/store'
 import type { MessageCategory } from '@/lib/types'
 
 export default function Contact() {
-  usePageMeta('Contact us', 'Call, WhatsApp or send us a message about the restaurant, rooms or events.')
+  usePageMeta('Contact us', isPreview ? 'How to reach us.' : 'Call, WhatsApp or send us a message about the restaurant, rooms or events.')
   const { settings } = useSettings()
   const [params] = useSearchParams()
   const initialCategory = (params.get('category') ?? 'general') as MessageCategory
@@ -68,7 +69,12 @@ export default function Contact() {
       </PageHeader>
       <div className="container-page grid items-start gap-8 py-10 lg:grid-cols-[1fr_24rem]">
         <section className="card p-5 sm:p-8">
-          {sent ? (
+          {isPreview ? (
+            <div className="py-8 text-center">
+              <h2 className="text-3xl">Enquiries are switched off</h2>
+              <p className="mt-2 text-sm text-ink-500">This is a display-only preview, so the enquiry form is not available here.</p>
+            </div>
+          ) : sent ? (
             <div className="py-8 text-center">
               <CircleCheck className="mx-auto size-10 text-veg" />
               <h2 className="mt-3 text-3xl">Message sent</h2>
@@ -154,7 +160,7 @@ export default function Contact() {
               </div>
             )}
           </div>
-          {channels.length > 0 && (
+          {!isPreview && channels.length > 0 && (
             <div className="grid gap-2">
               {channels.map((c) => (
                 <a key={c.label} className="btn btn-outline justify-start" target="_blank" rel="noreferrer" href={whatsappLink(settings.whatsapp, c.text, settings.phone_country_code)}>

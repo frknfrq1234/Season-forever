@@ -3,6 +3,7 @@ import { AnimatePresence } from 'motion/react'
 import * as m from 'motion/react-m'
 import { useEffect, useRef, useState } from 'react'
 import { PageHeader, SmartImage, usePageMeta } from '@/components/shared'
+import { asset } from '@/lib/preview'
 import { cx, EmptyState, ErrorState, PageLoader } from '@/components/ui'
 import { useGallery } from '@/hooks/useSite'
 import type { GalleryImage } from '@/lib/types'
@@ -37,7 +38,7 @@ function Lightbox({ images, index, onClose, onIndex }: { images: GalleryImage[];
       <button type="button" className="icon-btn absolute top-4 right-4 bg-cream-50/10 hover:bg-cream-50/20" onClick={onClose} aria-label="Close">
         <X />
       </button>
-      <img src={image.image_url} alt={image.caption || 'Gallery photo'} className="max-h-[80dvh] max-w-full rounded-xl object-contain" />
+      <img src={asset(image.image_url)} alt={image.caption || 'Gallery photo'} className="max-h-[80dvh] max-w-full rounded-xl object-contain" />
       <p className="mt-3 text-sm">{image.caption}</p>
       {images.length > 1 && (
         <div className="mt-3 flex gap-3">

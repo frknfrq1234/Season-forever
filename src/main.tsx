@@ -10,11 +10,12 @@ import '@fontsource-variable/manrope'
 import './index.css'
 import { PublicLayout } from '@/components/layout/PublicLayout'
 import { PageLoader } from '@/components/ui'
+import { isPreview } from '@/lib/preview'
 import { isConfigured } from '@/lib/supabase'
 import Home from '@/pages/Home'
 import MenuPage from '@/pages/MenuPage'
 
-const AdminApp = lazy(() => import('@/admin/AdminApp'))
+const AdminApp = isPreview ? null : lazy(() => import('@/admin/AdminApp'))
 
 /** Pages beyond the home page and menu are downloaded when first visited. */
 const page = (load: () => Promise<{ default: ComponentType }>) => async () => ({ Component: (await load()).default })
@@ -37,39 +38,57 @@ function RouteError() {
   )
 }
 
-const router = createBrowserRouter([
-  {
-    element: <PublicLayout />,
-    errorElement: <RouteError />,
-    hydrateFallbackElement: <PageLoader />,
-    children: [
-      { path: '/', element: <Home /> },
-      { path: '/menu', element: <MenuPage /> },
+/** Ordering, booking and order tracking. The display-only preview has none of them. */
+const transactions = isPreview
+  ? ['/checkout', '/order/:token', '/booking/:token', '/reserve', '/reservation/:token', '/my', '/admin/*'].map((path) => ({
+      path,
+      lazy: page(() => import('@/pages/SwitchedOff')),
+    }))
+  : [
       { path: '/checkout', lazy: page(() => import('@/pages/Checkout')) },
       { path: '/order/:token', lazy: page(() => import('@/pages/OrderStatus')) },
-      { path: '/rooms', lazy: page(() => import('@/pages/Rooms')) },
-      { path: '/rooms/:slug', lazy: page(() => import('@/pages/RoomDetail')) },
       { path: '/booking/:token', lazy: page(() => import('@/pages/BookingStatus')) },
       { path: '/reserve', lazy: page(() => import('@/pages/Reserve')) },
       { path: '/reservation/:token', lazy: page(() => import('@/pages/ReservationStatus')) },
-      { path: '/gallery', lazy: page(() => import('@/pages/GalleryPage')) },
-      { path: '/contact', lazy: page(() => import('@/pages/Contact')) },
-      { path: '/reviews', lazy: page(() => import('@/pages/ReviewsPage')) },
       { path: '/my', lazy: page(() => import('@/pages/MyBookings')) },
-      { path: '/policies/:slug', lazy: page(() => import('@/pages/Policy')) },
-      { path: '*', lazy: page(() => import('@/pages/NotFound')) },
-    ],
-  },
-  {
-    path: '/admin/*',
-    errorElement: <RouteError />,
-    element: (
-      <Suspense fallback={<PageLoader label="Opening the dashboard…" />}>
-        <AdminApp />
-      </Suspense>
-    ),
-  },
-])
+    ]
+
+const router = createBrowserRouter(
+  [
+    {
+      element: <PublicLayout />,
+      errorElement: <RouteError />,
+      hydrateFallbackElement: <PageLoader />,
+      children: [
+        { path: '/', element: <Home /> },
+        { path: '/menu', element: <MenuPage /> },
+        { path: '/rooms', lazy: page(() => import('@/pages/Rooms')) },
+        { path: '/rooms/:slug', lazy: page(() => import('@/pages/RoomDetail')) },
+        { path: '/gallery', lazy: page(() => import('@/pages/GalleryPage')) },
+        { path: '/contact', lazy: page(() => import('@/pages/Contact')) },
+        { path: '/reviews', lazy: page(() => import('@/pages/ReviewsPage')) },
+        { path: '/policies/:slug', lazy: page(() => import('@/pages/Policy')) },
+        ...transactions,
+        { path: '*', lazy: page(() => import('@/pages/NotFound')) },
+      ],
+    },
+    ...(AdminApp
+      ? [
+          {
+            path: '/admin/*',
+            errorElement: <RouteError />,
+            element: (
+              <Suspense fallback={<PageLoader label="Opening the dashboard…" />}>
+                <AdminApp />
+              </Suspense>
+            ),
+          },
+        ]
+      : []),
+  ],
+  // The preview is published in a sub-folder; an ordinary build sits at the root.
+  { basename: import.meta.env.BASE_URL.replace(/\/$/, '') || '/' },
+)
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: true } },
