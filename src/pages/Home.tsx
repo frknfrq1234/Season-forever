@@ -7,6 +7,7 @@ import { addressLines } from '@/components/layout/Footer'
 import { CardSkeletons, DishCard, Reveal, RoomCard, SectionHeading, SmartImage, usePageMeta } from '@/components/shared'
 import { WhatsAppIcon } from '@/components/shared/icons'
 import { cx, Stars } from '@/components/ui'
+import { ContactButtons } from '@/components/shared/ContactButtons'
 import { useGallery, useMenu, useOffers, useReviews, useRooms, useSettings } from '@/hooks/useSite'
 import { formatDate } from '@/lib/format'
 import { openStatus } from '@/lib/hours'
@@ -297,7 +298,11 @@ function Visit() {
             <p className="mt-4 max-w-md text-sm leading-relaxed text-cream-200/85">
               Family lunches, birthdays, group stays and events — tell us what you have in mind and we will take care of the rest.
             </p>
-            {!isPreview && (
+            {isPreview ? (
+              <div className="mt-6 flex flex-wrap gap-3">
+                <ContactButtons dark message="I would like to plan a gathering." />
+              </div>
+            ) : (
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link to="/contact?category=event" className="btn btn-gold">
                   <PartyPopper className="size-4" /> Event enquiry

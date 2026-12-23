@@ -5,6 +5,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
 import { SmartImage, usePageMeta } from '@/components/shared'
 import { AvailabilityCalendar } from '@/components/shared/Calendar'
+import { ContactButtons } from '@/components/shared/ContactButtons'
 import { cx, EmptyState, ErrorState, Field, FormError, Honeypot, Modal, PageLoader, Spinner } from '@/components/ui'
 import { usePaymentSettings, useRooms, useSettings } from '@/hooks/useSite'
 import { friendlyError, rpc } from '@/lib/api'
@@ -335,7 +336,7 @@ export default function RoomDetail() {
             <p className="mt-2 text-lg text-ink-500">{room.summary}</p>
             <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-forest-900">
               <li className="flex items-center gap-2">
-                <Users className="size-5 text-gold-600" /> Up to {room.max_guests} guests ({room.max_adults} adults, {room.max_children} children)
+                <Users className="size-5 text-gold-600" /> Up to {plural(room.max_guests, 'guest')} ({plural(room.max_adults, 'adult')}, {plural(room.max_children, 'child', 'children')})
               </li>
               {room.bed_type && (
                 <li className="flex items-center gap-2">
@@ -371,7 +372,10 @@ export default function RoomDetail() {
                 <p className="text-2xl font-bold text-forest-900">
                   {money(room.rate ?? room.price_per_night, settings.currency_code)} <span className="text-sm font-normal text-ink-500">/ night</span>
                 </p>
-                <p className="mt-3 text-sm text-ink-500">Booking is switched off in this preview.</p>
+                <p className="mt-3 text-sm text-ink-500">To book this room, please get in touch.</p>
+                <div className="mt-4 grid gap-2">
+                  <ContactButtons message={`I would like to book the ${room.name}.`} />
+                </div>
               </div>
             ) : (
               <BookingForm key={room.id} room={room} initial={initial} />

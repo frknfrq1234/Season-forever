@@ -8,7 +8,6 @@ import { safeUrl, whatsappLink } from '@/lib/links'
 import { isPreview } from '@/lib/preview'
 import { openCart, useCartItems } from '@/lib/store'
 import { WhatsAppIcon } from '../shared/icons'
-import { cx } from '../ui'
 import { CartDrawer } from './CartDrawer'
 import { Footer } from './Footer'
 import { Header } from './Header'
@@ -63,7 +62,7 @@ function FloatingActions() {
   const showWhatsApp = Boolean(settings.whatsapp) && pathname !== '/checkout'
 
   return (
-    <div className={cx('pointer-events-none fixed inset-x-0 z-30 flex flex-col items-end gap-3 p-4 pb-safe', isPreview ? 'bottom-10' : 'bottom-0')}>
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex flex-col items-end gap-3 p-4 pb-safe">
       {showWhatsApp && (
         <a
           href={whatsappLink(settings.whatsapp, `Hello ${settings.restaurant_name}, I have a question.`, settings.phone_country_code)}
@@ -96,7 +95,7 @@ export function PublicLayout() {
   const { pathname } = useLocation()
   useLiveContent()
   return (
-    <div className={isPreview ? 'flex min-h-dvh flex-col pb-10' : 'flex min-h-dvh flex-col'}>
+    <div className="flex min-h-dvh flex-col">
       <a href="#content" className="sr-only z-50 rounded-full bg-gold-400 px-4 py-2 font-semibold text-forest-950 focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
         Skip to content
       </a>
@@ -105,11 +104,7 @@ export function PublicLayout() {
         <Outlet />
       </m.main>
       <Footer />
-      {isPreview ? (
-        <p className="fixed inset-x-0 bottom-0 z-30 bg-gold-400 px-4 pt-2.5 pb-safe text-center text-xs font-semibold text-forest-950 sm:text-sm">
-          Preview only: ordering and booking are switched off.
-        </p>
-      ) : (
+      {!isPreview && (
         <>
           <CartDrawer />
           <StructuredData />
