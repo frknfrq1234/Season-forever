@@ -1,0 +1,45 @@
+name: Check the live preview (temporary)
+on:
+  push:
+    branches: [arena/a8a9f9eb-season-forever]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: npm install --no-save --no-audit --no-fund playwright-core@1
+      - run: |
+          cat > check.cjs <<'EOF'
+          const { chromium } = require('playwright-core')
+          ;(async () => {
+            const browser = await chromium.launch({ channel: 'chrome' })
+            const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
+            const problems = []
+            page.on('console', (m) => m.type() === 'error' && !m.text().includes('status of 404') && problems.push(m.text()))
+            page.on('pageerror', (e) => problems.push(e.message))
+            for (const path of ['/', '/menu', '/rooms', '/gallery', '/checkout']) {
+              await page.goto('https://frknfrq1234.github.io/Season-forever' + path, { waitUntil: 'networkidle' })
+              for (let y = 0; y < (await page.evaluate(() => document.body.scrollHeight)); y += 400) {
+                await page.evaluate((v) => scrollTo(0, v), y)
+                await page.waitForTimeout(120)
+              }
+              await page.waitForLoadState('networkidle')
+              await page.waitForTimeout(1500)
+              const info = await page.evaluate(() => ({
+                h1: document.querySelector('h1')?.textContent,
+                h3: document.querySelectorAll('h3').length,
+                first: [...document.querySelectorAll('h3')].slice(0, 3).map((h) => h.textContent),
+                images: document.images.length,
+                broken: [...document.images].filter((i) => i.complete && !i.naturalWidth).map((i) => i.src),
+                addButtons: [...document.querySelectorAll('button')].filter((b) => /^\s*add/i.test(b.textContent)).length,
+                banner: document.body.innerText.includes('Preview only'),
+              }))
+              console.log('RESULT', path, JSON.stringify(info))
+            }
+            console.log('RESULT problems', JSON.stringify(problems.slice(0, 10)))
+            await browser.close()
+          })()
+          EOF
+          node check.cjs
