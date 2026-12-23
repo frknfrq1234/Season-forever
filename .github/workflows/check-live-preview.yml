@@ -36,9 +36,9 @@ jobs:
                 addButtons: [...document.querySelectorAll('button')].filter((b) => /^\s*add/i.test(b.textContent)).length,
                 banner: document.body.innerText.includes('Preview only'),
               }))
-              console.log('RESULT', path, JSON.stringify(info))
+              console.log('::notice::' + path + ' ' + JSON.stringify(info))
             }
-            console.log('RESULT problems', JSON.stringify(problems.slice(0, 10)))
+            console.log('::notice::problems ' + JSON.stringify(problems.slice(0, 10)))
             await browser.close()
           })()
           EOF
