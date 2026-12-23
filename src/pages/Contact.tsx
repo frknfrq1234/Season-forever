@@ -5,6 +5,7 @@ import { addressLines } from '@/components/layout/Footer'
 import { PageHeader, usePageMeta } from '@/components/shared'
 import { WhatsAppIcon } from '@/components/shared/icons'
 import { Field, FormError, Honeypot, Spinner } from '@/components/ui'
+import { ContactButtons } from '@/components/shared/ContactButtons'
 import { useSettings } from '@/hooks/useSite'
 import { friendlyError, rpc } from '@/lib/api'
 import { hoursSummary } from '@/lib/hours'
@@ -71,8 +72,15 @@ export default function Contact() {
         <section className="card p-5 sm:p-8">
           {isPreview ? (
             <div className="py-8 text-center">
-              <h2 className="text-3xl">Enquiries are switched off</h2>
-              <p className="mt-2 text-sm text-ink-500">This is a display-only preview, so the enquiry form is not available here.</p>
+              <h2 className="text-3xl">Get in touch</h2>
+              <p className="mt-2 text-sm text-ink-500">
+                {settings.phone || settings.whatsapp
+                  ? 'Call or message us to order food, reserve a table or book a room.'
+                  : 'Our phone and WhatsApp numbers will be added here soon.'}
+              </p>
+              <div className="mt-5 flex flex-wrap justify-center gap-3">
+                <ContactButtons message="I have a question." fallback={false} />
+              </div>
             </div>
           ) : sent ? (
             <div className="py-8 text-center">
@@ -160,7 +168,7 @@ export default function Contact() {
               </div>
             )}
           </div>
-          {!isPreview && channels.length > 0 && (
+          {channels.length > 0 && (
             <div className="grid gap-2">
               {channels.map((c) => (
                 <a key={c.label} className="btn btn-outline justify-start" target="_blank" rel="noreferrer" href={whatsappLink(settings.whatsapp, c.text, settings.phone_country_code)}>
