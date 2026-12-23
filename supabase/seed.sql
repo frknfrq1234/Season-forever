@@ -45,13 +45,13 @@ insert into public.rooms (id, name, slug, summary, description, price_per_night,
    'A generous suite with a sitting area, carved walnut details and room for parents and children to spread out comfortably.',
    4800, 4, 2, 5, 2, '1 king bed + 2 single beds', 44,
    array['Sitting area', 'Extra bedding', 'Free Wi-Fi', '24-hour hot water', 'Air conditioning & heating', 'Room service', 'Wardrobe & luggage space', 'Smart TV'],
-   array['/images/room-family-suite.webp'], 2, true),
+   array['/images/room-family-suite.webp', '/images/room-family-sitting.webp'], 2, true),
   ('b0000000-0000-4000-8000-000000000003', 'Classic Double', 'classic-double',
    'A quiet, comfortable double for couples and solo travellers.',
    'Everything you need for a restful night: a cosy double bed, soft linen, hot water and dinner sent up from our kitchen.',
    2200, 2, 1, 3, 4, '1 queen bed', 20,
    array['Free Wi-Fi', '24-hour hot water', 'Air conditioning & heating', 'Room service', 'Work desk'],
-   array['/images/room-classic-double.webp'], 3, true)
+   array['/images/room-classic-double.webp', '/images/room-bathroom.webp'], 3, true)
 on conflict (id) do nothing;
 
 insert into public.offers (id, title, description, image_url, badge, scope, discount_type, discount_value, item_id, starts_on, ends_on, sort_order, is_sample) values
@@ -60,11 +60,15 @@ insert into public.offers (id, title, description, image_url, badge, scope, disc
 on conflict (id) do nothing;
 
 insert into public.gallery_images (id, image_url, caption, category, sort_order, is_sample) values
-  ('9a000000-0000-4000-8000-000000000001', '/images/hero-dining.webp', 'Our dining room', 'restaurant', 1, true),
-  ('9a000000-0000-4000-8000-000000000002', '/images/terrace.webp', 'The terrace at dusk', 'surroundings', 2, true),
-  ('9a000000-0000-4000-8000-000000000003', '/images/hero-feast.webp', 'A shared table', 'food', 3, true),
-  ('9a000000-0000-4000-8000-000000000004', '/images/room-hill-view.webp', 'Hill View Deluxe', 'rooms', 4, true),
-  ('9a000000-0000-4000-8000-000000000005', '/images/celebration.webp', 'Celebrations', 'events', 5, true),
-  ('9a000000-0000-4000-8000-000000000006', '/images/about-kahwa.webp', 'Kahwa, poured fresh', 'food', 6, true),
-  ('9a000000-0000-4000-8000-000000000007', '/images/room-balcony.webp', 'Morning from the balcony', 'rooms', 7, true)
+  ('9a000000-0000-4000-8000-000000000008', '/images/hotel-exterior.webp', 'The hotel at dusk', 'surroundings', 1, true),
+  ('9a000000-0000-4000-8000-000000000001', '/images/hero-dining.webp', 'Our dining room', 'restaurant', 2, true),
+  ('9a000000-0000-4000-8000-000000000009', '/images/hotel-reception.webp', 'Reception', 'rooms', 3, true),
+  ('9a000000-0000-4000-8000-000000000002', '/images/terrace.webp', 'The terrace at dusk', 'surroundings', 4, true),
+  ('9a000000-0000-4000-8000-000000000003', '/images/hero-feast.webp', 'A shared table', 'food', 5, true),
+  ('9a000000-0000-4000-8000-000000000010', '/images/hotel-courtyard.webp', 'Garden courtyard', 'surroundings', 6, true),
+  ('9a000000-0000-4000-8000-000000000004', '/images/room-hill-view.webp', 'Hill View Deluxe', 'rooms', 7, true),
+  ('9a000000-0000-4000-8000-000000000011', '/images/room-family-sitting.webp', 'Heritage Family Suite', 'rooms', 8, true),
+  ('9a000000-0000-4000-8000-000000000005', '/images/celebration.webp', 'Celebrations', 'events', 9, true),
+  ('9a000000-0000-4000-8000-000000000006', '/images/about-kahwa.webp', 'Kahwa, poured fresh', 'food', 10, true),
+  ('9a000000-0000-4000-8000-000000000007', '/images/room-balcony.webp', 'Morning from the balcony', 'rooms', 11, true)
 on conflict (id) do nothing;
