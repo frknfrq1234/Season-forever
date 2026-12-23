@@ -12,8 +12,24 @@ const proxy = backend
   ? Object.fromEntries(['auth', 'rest', 'storage', 'functions', 'realtime'].map((api) => [`^/${api}/v1`, { target: backend, ws: api === 'realtime' }]))
   : undefined
 
+// The GitHub Pages preview lives in a sub-folder (BASE_PATH), is kept out of search results and
+// must not advertise ordering in link previews.
+const previewHtml = {
+  name: 'preview-html',
+  transformIndexHtml: (html: string) =>
+    process.env.VITE_PREVIEW_ONLY !== 'true'
+      ? html
+      : {
+          html: html
+            .replace(/(<meta\s+(?:name|property)="(?:og:)?description"\s+content=")[^"]*"/g, '$1A display-only preview of the Season Forever website."')
+            .replace('to order food and book rooms online', 'to see this website'),
+          tags: [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex' }, injectTo: 'head' as const }],
+        },
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  base: process.env.BASE_PATH || '/',
+  plugins: [react(), tailwindcss(), previewHtml],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

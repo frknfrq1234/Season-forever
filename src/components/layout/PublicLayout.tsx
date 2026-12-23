@@ -5,6 +5,7 @@ import { Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { useLiveContent, useMenu, useSettings } from '@/hooks/useSite'
 import { money } from '@/lib/format'
 import { safeUrl, whatsappLink } from '@/lib/links'
+import { isPreview } from '@/lib/preview'
 import { openCart, useCartItems } from '@/lib/store'
 import { WhatsAppIcon } from '../shared/icons'
 import { CartDrawer } from './CartDrawer'
@@ -94,7 +95,7 @@ export function PublicLayout() {
   const { pathname } = useLocation()
   useLiveContent()
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className={isPreview ? 'flex min-h-dvh flex-col pb-10' : 'flex min-h-dvh flex-col'}>
       <a href="#content" className="sr-only z-50 rounded-full bg-gold-400 px-4 py-2 font-semibold text-forest-950 focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
         Skip to content
       </a>
@@ -103,9 +104,17 @@ export function PublicLayout() {
         <Outlet />
       </m.main>
       <Footer />
-      <FloatingActions />
-      <CartDrawer />
-      <StructuredData />
+      {isPreview ? (
+        <p className="fixed inset-x-0 bottom-0 z-30 bg-gold-400 px-4 pt-2.5 pb-safe text-center text-xs font-semibold text-forest-950 sm:text-sm">
+          Preview only: ordering and booking are switched off.
+        </p>
+      ) : (
+        <>
+          <FloatingActions />
+          <CartDrawer />
+          <StructuredData />
+        </>
+      )}
       <ScrollRestoration />
     </div>
   )

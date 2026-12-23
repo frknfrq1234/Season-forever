@@ -11,6 +11,7 @@ import { friendlyError, rpc } from '@/lib/api'
 import { addDays, formatDate, formatTime, money, plural, todayIn } from '@/lib/format'
 import { guestDetails, rememberGuest, rememberReference } from '@/lib/store'
 import { payOnline } from '@/lib/razorpay'
+import { asset, isPreview } from '@/lib/preview'
 import type { PublicRoom, RoomSearchResult } from '@/lib/types'
 import { uuid } from '@/lib/uuid'
 
@@ -49,7 +50,7 @@ function Gallery({ room }: { room: PublicRoom }) {
         </div>
       )}
       <Modal open={zoom} onClose={() => setZoom(false)} title={room.name} size="xl">
-        <img src={images[index] ?? ''} alt={room.name} className="mx-auto max-h-[70dvh] w-full rounded-xl object-contain" />
+        <img src={asset(images[index] ?? '')} alt={room.name} className="mx-auto max-h-[70dvh] w-full rounded-xl object-contain" />
       </Modal>
     </div>
   )
@@ -365,7 +366,16 @@ export default function RoomDetail() {
             )}
           </div>
           <div className="lg:sticky lg:top-24">
-            <BookingForm key={room.id} room={room} initial={initial} />
+            {isPreview ? (
+              <div className="card p-6">
+                <p className="text-2xl font-bold text-forest-900">
+                  {money(room.rate ?? room.price_per_night, settings.currency_code)} <span className="text-sm font-normal text-ink-500">/ night</span>
+                </p>
+                <p className="mt-3 text-sm text-ink-500">Booking is switched off in this preview.</p>
+              </div>
+            ) : (
+              <BookingForm key={room.id} room={room} initial={initial} />
+            )}
           </div>
         </div>
       </div>

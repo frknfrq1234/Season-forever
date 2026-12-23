@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
 import { useSettings } from '@/hooks/useSite'
 import { telLink } from '@/lib/links'
+import { isPreview } from '@/lib/preview'
 import { openCart, useCartItems } from '@/lib/store'
 import { cx, Drawer } from '../ui'
 import { Logo } from '../shared'
@@ -14,7 +15,7 @@ const NAV = [
   { to: '/reserve', label: 'Book a table' },
   { to: '/gallery', label: 'Gallery' },
   { to: '/contact', label: 'Contact' },
-]
+].filter((item) => !isPreview || item.to !== '/reserve')
 
 export function Header() {
   const { pathname } = useLocation()
@@ -62,20 +63,24 @@ export function Header() {
           ))}
         </nav>
         <div className="flex items-center gap-1.5 sm:gap-2">
-          <button type="button" onClick={openCart} className="icon-btn relative text-cream-50 hover:bg-cream-50/10" aria-label={`Cart, ${count} items`}>
-            <ShoppingBag className="size-5" />
-            {count > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 flex min-w-5 items-center justify-center rounded-full bg-gold-400 px-1 text-[11px] font-bold text-forest-950">
-                {count}
-              </span>
-            )}
-          </button>
-          <Link to="/menu" className="btn btn-gold btn-sm hidden sm:inline-flex">
-            Order online
-          </Link>
-          <Link to="/rooms" className="btn btn-outline-light btn-sm hidden md:inline-flex">
-            Book a room
-          </Link>
+          {!isPreview && (
+            <>
+              <button type="button" onClick={openCart} className="icon-btn relative text-cream-50 hover:bg-cream-50/10" aria-label={`Cart, ${count} items`}>
+                <ShoppingBag className="size-5" />
+                {count > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 flex min-w-5 items-center justify-center rounded-full bg-gold-400 px-1 text-[11px] font-bold text-forest-950">
+                    {count}
+                  </span>
+                )}
+              </button>
+              <Link to="/menu" className="btn btn-gold btn-sm hidden sm:inline-flex">
+                Order online
+              </Link>
+              <Link to="/rooms" className="btn btn-outline-light btn-sm hidden md:inline-flex">
+                Book a room
+              </Link>
+            </>
+          )}
           <button type="button" className="icon-btn text-cream-50 hover:bg-cream-50/10 lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu">
             <MenuIcon className="size-6" />
           </button>
@@ -97,17 +102,23 @@ export function Header() {
               {item.label}
             </NavLink>
           ))}
-          <NavLink to="/my" onClick={() => setOpen(false)} className="flex items-center gap-2 py-4 text-sm font-semibold text-cream-200">
-            <ClipboardList className="size-4" /> Track my orders & bookings
-          </NavLink>
+          {!isPreview && (
+            <NavLink to="/my" onClick={() => setOpen(false)} className="flex items-center gap-2 py-4 text-sm font-semibold text-cream-200">
+              <ClipboardList className="size-4" /> Track my orders & bookings
+            </NavLink>
+          )}
         </nav>
         <div className="mt-2 grid gap-2">
-          <Link to="/menu" className="btn btn-gold" onClick={() => setOpen(false)}>
-            <ShoppingBag className="size-4" /> Order food
-          </Link>
-          <Link to="/rooms" className="btn btn-outline-light" onClick={() => setOpen(false)}>
-            <CalendarCheck className="size-4" /> Book a room
-          </Link>
+          {!isPreview && (
+            <>
+              <Link to="/menu" className="btn btn-gold" onClick={() => setOpen(false)}>
+                <ShoppingBag className="size-4" /> Order food
+              </Link>
+              <Link to="/rooms" className="btn btn-outline-light" onClick={() => setOpen(false)}>
+                <CalendarCheck className="size-4" /> Book a room
+              </Link>
+            </>
+          )}
           {settings.phone && (
             <a href={telLink(settings.phone, settings.phone_country_code)} className="btn btn-outline-light">
               <Phone className="size-4" /> Call {settings.phone}

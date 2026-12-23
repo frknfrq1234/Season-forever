@@ -29,6 +29,10 @@ On <https://app.netlify.com>, choose **Add new project → Import an existing pr
 
 Without connecting GitHub: run `npm run package`, unzip `season-forever-site.zip`, and drag the folder onto <https://app.netlify.com/drop>.
 
+### Display-only preview on GitHub Pages
+
+`.github/workflows/publish-preview.yml` publishes a copy that only shows the site: menu, rooms, gallery and contact details, with no ordering, booking, forms or staff sign-in (those need the full website). Turn it on once under **Settings → Pages → Source → GitHub Actions**, then run the workflow from the **Actions** tab; every push to `main` updates it after that. To take it down, choose **Settings → Pages → Unpublish site**.
+
 ## Before going live
 
 - Sign in at `/admin` and set the address, phone, WhatsApp, email and opening hours in **Settings**.

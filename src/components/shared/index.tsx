@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { useSettings } from '@/hooks/useSite'
 import { money } from '@/lib/format'
+import { asset, isPreview, PREVIEW_DESCRIPTION } from '@/lib/preview'
 import { cart, useCartItems } from '@/lib/store'
 import type { MenuItem, PublicRoom } from '@/lib/types'
 import { cx, QuantityStepper } from '../ui'
@@ -28,7 +29,7 @@ export function Logo({ light = false, compact = false }: { light?: boolean; comp
   return (
     <span className="flex min-w-0 items-center gap-2.5">
       {settings.logo_url ? (
-        <img src={settings.logo_url} alt="" className="size-10 shrink-0 rounded-full object-cover" />
+        <img src={asset(settings.logo_url)} alt="" className="size-10 shrink-0 rounded-full object-cover" />
       ) : (
         <Emblem className={cx('size-9 shrink-0', light ? 'text-gold-300' : 'text-gold-600')} />
       )}
@@ -51,7 +52,7 @@ export function usePageMeta(title?: string, description?: string) {
   useEffect(() => {
     if (!loaded) return
     document.title = title ? `${title} · ${settings.restaurant_name}` : settings.seo_title
-    const content = description ?? settings.seo_description
+    const content = description ?? (isPreview ? PREVIEW_DESCRIPTION : settings.seo_description)
     for (const selector of ['meta[name="description"]', 'meta[property="og:description"]']) {
       document.querySelector(selector)?.setAttribute('content', content)
     }
@@ -98,7 +99,7 @@ export function SectionHeading({
 export function PageHeader({ eyebrow, title, children, image }: { eyebrow: string; title: string; children?: ReactNode; image?: string }) {
   return (
     <section className="relative isolate overflow-hidden bg-forest-900 pt-28 pb-12 sm:pt-36 sm:pb-16">
-      {image && <img src={image} alt="" className="absolute inset-0 -z-20 size-full object-cover opacity-35" />}
+      {image && <img src={asset(image)} alt="" className="absolute inset-0 -z-20 size-full object-cover opacity-35" />}
       <div className="absolute inset-0 -z-10 bg-linear-to-t from-forest-950/90 via-forest-900/60 to-forest-900/80" />
       <div className="container-page">
         <p className="eyebrow mb-3 text-gold-300">{eyebrow}</p>
@@ -122,7 +123,7 @@ export function SmartImage({ src, alt, className, eager = false }: { src: string
   }
   return (
     <img
-      src={src}
+      src={asset(src)}
       alt={alt}
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"
@@ -164,6 +165,7 @@ export function AddToCart({ item }: { item: MenuItem }) {
   const items = useCartItems()
   const inCart = items.find((i) => i.id === item.id)
   if (item.is_sold_out) return <span className="chip bg-cream-200 text-ink-500">Sold out</span>
+  if (isPreview) return null
   if (inCart) {
     return <QuantityStepper small value={inCart.quantity} onChange={(q) => cart.setQuantity(item.id, q)} label={item.name} />
   }
@@ -252,7 +254,7 @@ export function RoomCard({ room, children, query = '' }: { room: PublicRoom; chi
             )}
           </p>
           <Link to={`/rooms/${room.slug}${query}`} className="btn btn-primary btn-sm">
-            View & book
+            {isPreview ? 'View room' : 'View & book'}
           </Link>
         </div>
       </div>

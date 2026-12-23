@@ -1,0 +1,46 @@
+name: Publish preview to GitHub Pages
+
+# A display-only copy of the website: no ordering, booking, forms or staff sign-in (see src/lib/preview.ts).
+# GitHub does not allow running a business on Pages, so the full website needs another host.
+# One-time setup: repository Settings → Pages → Build and deployment → Source: GitHub Actions.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - id: pages
+        uses: actions/configure-pages@v6
+      - run: npm ci
+      - run: npm run build
+        env:
+          VITE_PREVIEW_ONLY: 'true'
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}/
+      # Lets addresses such as /menu open directly.
+      - run: cp dist/index.html dist/404.html
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+      - id: deploy
+        uses: actions/deploy-pages@v5

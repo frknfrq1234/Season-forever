@@ -11,6 +11,7 @@ import { useGallery, useMenu, useOffers, useReviews, useRooms, useSettings } fro
 import { formatDate } from '@/lib/format'
 import { openStatus } from '@/lib/hours'
 import { safeUrl, telLink, whatsappLink } from '@/lib/links'
+import { asset, isPreview } from '@/lib/preview'
 
 function Hero() {
   const { settings } = useSettings()
@@ -36,7 +37,7 @@ function Hero() {
           exit={{ opacity: 0 }}
           transition={{ duration: 1.4 }}
         >
-          <img src={current} alt="" className="size-full animate-[kenburns_9s_ease-out_forwards] object-cover" fetchPriority="high" />
+          <img src={asset(current)} alt="" className="size-full animate-[kenburns_9s_ease-out_forwards] object-cover" fetchPriority="high" />
         </m.div>
       </AnimatePresence>
       <div className="absolute inset-0 -z-10 bg-linear-to-t from-forest-950 via-forest-950/45 to-forest-950/25" />
@@ -51,13 +52,15 @@ function Hero() {
           {settings.hero_subtitle && <p className="mt-5 max-w-xl text-base leading-relaxed text-cream-100/90 sm:text-lg">{settings.hero_subtitle}</p>}
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <Link to="/menu" className="btn btn-gold btn-lg">
-              <ShoppingBag className="size-4" /> Order food
+              <ShoppingBag className="size-4" /> {isPreview ? 'View menu' : 'Order food'}
             </Link>
-            <Link to="/reserve" className="btn btn-outline-light btn-lg">
-              <Armchair className="size-4" /> Book a table
-            </Link>
+            {!isPreview && (
+              <Link to="/reserve" className="btn btn-outline-light btn-lg">
+                <Armchair className="size-4" /> Book a table
+              </Link>
+            )}
             <Link to="/rooms" className="btn btn-outline-light btn-lg">
-              <BedDouble className="size-4" /> Book a room
+              <BedDouble className="size-4" /> {isPreview ? 'See rooms' : 'Book a room'}
             </Link>
           </div>
           {status && (
@@ -92,8 +95,8 @@ function About() {
   const points = [
     { icon: UtensilsCrossed, title: 'Cooked the slow way', text: 'Regional classics and North Indian favourites, made to order.' },
     { icon: ShoppingBag, title: 'Order online', text: 'Takeaway or delivery, with live order tracking on your phone.' },
-    { icon: BedDouble, title: 'Stay with us', text: 'Request your room online and get confirmation from our team.' },
-  ]
+    { icon: BedDouble, title: 'Stay with us', text: isPreview ? 'Comfortable rooms for your stay.' : 'Request your room online and get confirmation from our team.' },
+  ].filter((p) => !isPreview || p.icon !== ShoppingBag)
   return (
     <section className="container-page grid items-center gap-12 py-20 lg:grid-cols-2 lg:py-28">
       <Reveal>
@@ -149,7 +152,7 @@ function Offers() {
                   <h3 className="text-3xl text-cream-50">{o.title}</h3>
                   <p className="mt-2 max-w-md text-sm text-cream-100/85">{o.description}</p>
                   <p className="mt-3 flex items-center gap-1 text-sm font-semibold text-gold-300">
-                    {o.scope === 'banner' ? 'Enquire now' : o.scope === 'rooms' || o.scope === 'room' ? 'See rooms' : 'Order now'}
+                    {o.scope === 'banner' ? (isPreview ? 'Contact us' : 'Enquire now') : o.scope === 'rooms' || o.scope === 'room' ? 'See rooms' : isPreview ? 'See menu' : 'Order now'}
                     <ArrowRight className="size-4 transition group-hover:translate-x-1" />
                   </p>
                   {o.ends_on && <p className="mt-2 text-xs text-cream-200/70">Valid until {formatDate(o.ends_on, { day: 'numeric', month: 'long' })}</p>}
@@ -170,7 +173,7 @@ function FeaturedDishes() {
   return (
     <section className="container-page py-20 lg:py-24">
       <SectionHeading eyebrow="From our kitchen" title="Guest favourites">
-        Freshly cooked and ready for takeaway or delivery.
+        {isPreview ? 'Freshly cooked in our kitchen.' : 'Freshly cooked and ready for takeaway or delivery.'}
       </SectionHeading>
       <div className="mt-12 grid gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
         {isLoading ? <CardSkeletons count={4} className="h-36 sm:aspect-3/4 sm:h-auto" /> : featured.map((item, i) => (
@@ -207,7 +210,7 @@ function Stay() {
         </div>
         <div className="mt-10 text-center">
           <Link to="/rooms" className="btn btn-gold btn-lg">
-            Check availability
+            {isPreview ? 'See rooms' : 'Check availability'}
           </Link>
         </div>
       </div>
@@ -239,6 +242,8 @@ function Moments() {
 
 function Testimonials() {
   const { data } = useReviews(6)
+  // Nobody can write one in the preview, so an empty section would only be in the way.
+  if (isPreview && !data?.count) return null
   return (
     <section className="bg-cream-200/60 py-20">
       <div className="container-page">
@@ -292,16 +297,18 @@ function Visit() {
             <p className="mt-4 max-w-md text-sm leading-relaxed text-cream-200/85">
               Family lunches, birthdays, group stays and events — tell us what you have in mind and we will take care of the rest.
             </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link to="/contact?category=event" className="btn btn-gold">
-                <PartyPopper className="size-4" /> Event enquiry
-              </Link>
-              {settings.whatsapp && (
-                <a className="btn btn-outline-light" target="_blank" rel="noreferrer" href={whatsappLink(settings.whatsapp, `Hello ${settings.restaurant_name}, I would like to plan a gathering.`, settings.phone_country_code)}>
-                  <WhatsAppIcon className="size-4" /> WhatsApp us
-                </a>
-              )}
-            </div>
+            {!isPreview && (
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link to="/contact?category=event" className="btn btn-gold">
+                  <PartyPopper className="size-4" /> Event enquiry
+                </Link>
+                {settings.whatsapp && (
+                  <a className="btn btn-outline-light" target="_blank" rel="noreferrer" href={whatsappLink(settings.whatsapp, `Hello ${settings.restaurant_name}, I would like to plan a gathering.`, settings.phone_country_code)}>
+                    <WhatsAppIcon className="size-4" /> WhatsApp us
+                  </a>
+                )}
+              </div>
+            )}
           </div>
           <ul className="space-y-4 rounded-3xl bg-cream-50/8 p-6 text-sm backdrop-blur">
             <li className="flex gap-3">
