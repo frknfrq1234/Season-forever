@@ -3,6 +3,7 @@ import { type ReactNode, useId, useState } from 'react'
 import { toast } from 'sonner'
 import { cx, Spinner } from '@/components/ui'
 import { friendlyError } from '@/lib/api'
+import { asset } from '@/lib/preview'
 import { uploadImage } from './lib'
 
 export function PageTitle({ title, subtitle, children }: { title: string; subtitle?: ReactNode; children?: ReactNode }) {
@@ -113,7 +114,7 @@ export function ImageInput({ label, value, onChange, folder }: { label: string; 
       </label>
       <div className="flex flex-wrap items-start gap-3">
         {value ? (
-          <img src={value} alt="" className="size-24 rounded-xl border border-cream-300 object-cover" />
+          <img src={asset(value)} alt="" className="size-24 rounded-xl border border-cream-300 object-cover" />
         ) : (
           <div className="flex size-24 items-center justify-center rounded-xl border border-dashed border-cream-300 text-ink-400">
             <ImagePlus className="size-6" />
@@ -164,7 +165,7 @@ export function ImagesInput({ label, value, onChange, folder }: { label: string;
       <div className="flex flex-wrap gap-3">
         {value.map((url, i) => (
           <div key={`${url}-${i}`} className="relative w-28">
-            <img src={url} alt="" className="size-28 rounded-xl border border-cream-300 object-cover" />
+            <img src={asset(url)} alt="" className="size-28 rounded-xl border border-cream-300 object-cover" />
             {i === 0 && <span className="chip absolute top-1 left-1 bg-forest-900 text-cream-50">Cover</span>}
             <div className="mt-1 flex justify-between">
               <button type="button" className="icon-btn size-8" disabled={i === 0} onClick={() => move(i, i - 1)} aria-label="Move earlier">

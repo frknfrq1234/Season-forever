@@ -9,7 +9,7 @@ export default function SwitchedOff() {
       <Emblem className="size-20 text-gold-400" />
       <h1 className="text-4xl text-cream-50 sm:text-5xl">Switched off in this preview</h1>
       <p className="max-w-md text-sm text-cream-200/80">
-        This is a display-only copy of the website. Ordering, booking, enquiries and staff sign-in work only on the full version.
+        This is a preview of the website. Ordering, booking and enquiries work only on the full version.
       </p>
       <div className="flex flex-wrap justify-center gap-3">
         <Link to="/" className="btn btn-gold">

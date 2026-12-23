@@ -11,6 +11,7 @@ import { formatClock, formatDateTime, money, timeAgo } from '@/lib/format'
 import { formatPhone, telLink, whatsappLink } from '@/lib/links'
 import { supabase } from '@/lib/supabase'
 import type { OrderRow, OrderStatus } from '@/lib/types'
+import { isPreview, sitePath } from '@/lib/preview'
 import { Chip, PageTitle, SearchInput, Tabs, type Tone } from '../components'
 import { Receipt } from '../Receipt'
 
@@ -273,8 +274,8 @@ function OrderModal({
   const fmt = (n: number) => money(n, order.currency, settings.locale)
   const step = nextStep(order)
   const open = order.status !== 'completed' && order.status !== 'cancelled'
-  const tracking = `${window.location.origin}/order/${order.tracking_token}`
-  const message = `Hello ${order.customer_name}, your order SF-${order.order_no} from ${settings.restaurant_name} is ${LABEL[order.status].toLowerCase()}. Track it here: ${tracking}`
+  const tracking = isPreview ? '' : ` Track it here: ${window.location.origin}${sitePath(`/order/${order.tracking_token}`)}`
+  const message = `Hello ${order.customer_name}, your order SF-${order.order_no} from ${settings.restaurant_name} is ${LABEL[order.status].toLowerCase()}.${tracking}`
   const address = [order.delivery_address, order.landmark].filter(Boolean).join(', ')
 
   return (

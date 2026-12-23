@@ -6,6 +6,7 @@ import { ConfirmDialog, ErrorState, Field, FormError, Modal, PageLoader, Spinner
 import { friendlyError, invokeFunction, unwrap } from '@/lib/api'
 import { supabase } from '@/lib/supabase'
 import type { AdminUser, StaffRole } from '@/lib/types'
+import { sitePath } from '@/lib/preview'
 import { useAuth } from '../auth'
 import { Chip, PageTitle } from '../components'
 import { randomPassword } from '../lib'
@@ -143,7 +144,7 @@ export default function Team() {
               className="btn btn-primary w-full"
               onClick={() =>
                 void navigator.clipboard
-                  .writeText(`${window.location.origin}/admin\nEmail: ${credentials.email}\nTemporary password: ${credentials.password}`)
+                  .writeText(`${window.location.origin}${sitePath('/admin')}\nEmail: ${credentials.email}\nTemporary password: ${credentials.password}`)
                   .then(() => toast.success('Copied'))
               }
             >

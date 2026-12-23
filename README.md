@@ -31,7 +31,7 @@ Without connecting GitHub: run `npm run package`, unzip `season-forever-site.zip
 
 ### Display-only preview on GitHub Pages
 
-`.github/workflows/publish-preview.yml` publishes a copy that only shows the site: menu, rooms, gallery and contact details, with no ordering, booking, forms or staff sign-in (those need the full website). Turn it on once under **Settings → Pages → Source → GitHub Actions**, then run the workflow from the **Actions** tab; every push to `main` updates it after that. To take it down, choose **Settings → Pages → Unpublish site**.
+`.github/workflows/publish-preview.yml` publishes a copy that shows the site (menu, rooms, gallery, contact details) and runs the admin at `/admin`, but takes no orders, bookings or forms (those need the full website). GitHub advises against password sign-ins on Pages; this one goes straight to Supabase, but a full host is the better long-term home. Turn it on once under **Settings → Pages → Source → GitHub Actions**, then run the workflow from the **Actions** tab; every push to `main` updates it after that. To take it down, choose **Settings → Pages → Unpublish site**.
 
 ## Before going live
 

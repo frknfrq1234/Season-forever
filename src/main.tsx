@@ -15,7 +15,7 @@ import { isConfigured } from '@/lib/supabase'
 import Home from '@/pages/Home'
 import MenuPage from '@/pages/MenuPage'
 
-const AdminApp = isPreview ? null : lazy(() => import('@/admin/AdminApp'))
+const AdminApp = lazy(() => import('@/admin/AdminApp'))
 
 /** Pages beyond the home page and menu are downloaded when first visited. */
 const page = (load: () => Promise<{ default: ComponentType }>) => async () => ({ Component: (await load()).default })
@@ -40,7 +40,7 @@ function RouteError() {
 
 /** Ordering, booking and order tracking. The display-only preview has none of them. */
 const transactions = isPreview
-  ? ['/checkout', '/order/:token', '/booking/:token', '/reserve', '/reservation/:token', '/my', '/admin/*'].map((path) => ({
+  ? ['/checkout', '/order/:token', '/booking/:token', '/reserve', '/reservation/:token', '/my'].map((path) => ({
       path,
       lazy: page(() => import('@/pages/SwitchedOff')),
     }))
@@ -72,19 +72,15 @@ const router = createBrowserRouter(
         { path: '*', lazy: page(() => import('@/pages/NotFound')) },
       ],
     },
-    ...(AdminApp
-      ? [
-          {
-            path: '/admin/*',
-            errorElement: <RouteError />,
-            element: (
-              <Suspense fallback={<PageLoader label="Opening the dashboard…" />}>
-                <AdminApp />
-              </Suspense>
-            ),
-          },
-        ]
-      : []),
+    {
+      path: '/admin/*',
+      errorElement: <RouteError />,
+      element: (
+        <Suspense fallback={<PageLoader label="Opening the dashboard…" />}>
+          <AdminApp />
+        </Suspense>
+      ),
+    },
   ],
   // The preview is published in a sub-folder; an ordinary build sits at the root.
   { basename: import.meta.env.BASE_URL.replace(/\/$/, '') || '/' },

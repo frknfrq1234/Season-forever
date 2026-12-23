@@ -1,6 +1,6 @@
 name: Publish preview to GitHub Pages
 
-# A display-only copy of the website: no ordering, booking, forms or staff sign-in (see src/lib/preview.ts).
+# A copy of the website without ordering, booking or forms; the admin works (see src/lib/preview.ts).
 # GitHub does not allow running a business on Pages, so the full website needs another host.
 # One-time setup: repository Settings → Pages → Build and deployment → Source: GitHub Actions.
 on:
@@ -37,8 +37,8 @@ jobs:
         env:
           VITE_PREVIEW_ONLY: 'true'
           BASE_PATH: ${{ steps.pages.outputs.base_path }}/
-      # Lets addresses such as /menu open directly.
-      - run: cp dist/index.html dist/404.html
+      # Lets addresses such as /menu open directly; /admin also answers with a normal success status.
+      - run: cp dist/index.html dist/404.html && mkdir -p dist/admin && cp dist/index.html dist/admin/index.html
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
