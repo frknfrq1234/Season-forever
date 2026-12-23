@@ -19,7 +19,8 @@ jobs:
             const problems = []
             page.on('console', (m) => m.type() === 'error' && !m.text().includes('status of 404') && problems.push(m.text()))
             page.on('pageerror', (e) => problems.push(e.message))
-            for (const path of ['/', '/menu', '/rooms', '/gallery', '/checkout']) {
+            page.on('response', (r) => r.status() >= 400 && r.request().resourceType() !== 'document' && problems.push(r.status() + ' ' + r.url().split('?')[0]))
+            for (const path of ['/rooms', '/rooms', '/rooms/hill-view-deluxe', '/contact', '/reviews', '/menu']) {
               await page.goto('https://frknfrq1234.github.io/Season-forever' + path, { waitUntil: 'networkidle' })
               for (let y = 0; y < (await page.evaluate(() => document.body.scrollHeight)); y += 400) {
                 await page.evaluate((v) => scrollTo(0, v), y)
@@ -29,6 +30,7 @@ jobs:
               await page.waitForTimeout(1500)
               const info = await page.evaluate(() => ({
                 h1: document.querySelector('h1')?.textContent,
+                text: document.body.innerText.replace(/\s+/g, ' ').slice(0, 160),
                 h3: document.querySelectorAll('h3').length,
                 first: [...document.querySelectorAll('h3')].slice(0, 3).map((h) => h.textContent),
                 images: document.images.length,
