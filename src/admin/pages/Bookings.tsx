@@ -11,6 +11,7 @@ import { addDays, asDate, formatDate, formatDateTime, money, plural, todayIn } f
 import { formatPhone, telLink, whatsappLink } from '@/lib/links'
 import { supabase } from '@/lib/supabase'
 import type { BookingRow, BookingStatus, RoomRow } from '@/lib/types'
+import { isPreview, sitePath } from '@/lib/preview'
 import { useRole } from '../auth'
 import { Chip, PageTitle, SearchInput, Tabs, type Tone } from '../components'
 import { saveRow } from '../lib'
@@ -274,8 +275,8 @@ function BookingModal({
   const [method, setMethod] = useState('cash')
   const open = ['pending', 'confirmed', 'checked_in'].includes(b.status)
   const fmt = (n: number) => money(n, b.currency)
-  const tracking = `${window.location.origin}/booking/${b.tracking_token}`
-  const message = `Hello ${b.guest_name}, about your booking SF-R${b.booking_no} at ${settings.restaurant_name} (${b.rooms?.name}, ${formatDate(b.check_in)} to ${formatDate(b.check_out)}). Details: ${tracking}`
+  const tracking = isPreview ? '' : ` Details: ${window.location.origin}${sitePath(`/booking/${b.tracking_token}`)}`
+  const message = `Hello ${b.guest_name}, about your booking SF-R${b.booking_no} at ${settings.restaurant_name} (${b.rooms?.name}, ${formatDate(b.check_in)} to ${formatDate(b.check_out)}).${tracking}`
 
   return (
     <Modal

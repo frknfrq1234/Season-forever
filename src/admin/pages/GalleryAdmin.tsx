@@ -6,6 +6,7 @@ import { ConfirmDialog, EmptyState, ErrorState, PageLoader, Spinner, Switch } fr
 import { friendlyError, unwrap } from '@/lib/api'
 import { supabase } from '@/lib/supabase'
 import type { GalleryImage } from '@/lib/types'
+import { asset } from '@/lib/preview'
 import { Chip, PageTitle } from '../components'
 import { deleteRow, saveRow, uploadImage } from '../lib'
 
@@ -100,7 +101,7 @@ export default function GalleryAdmin() {
         <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
           {gallery.data.map((image, i) => (
             <li key={image.id} className="card overflow-hidden">
-              <img src={image.image_url} alt="" className={`aspect-4/3 w-full object-cover ${image.is_active ? '' : 'opacity-40'}`} loading="lazy" />
+              <img src={asset(image.image_url)} alt="" className={`aspect-4/3 w-full object-cover ${image.is_active ? '' : 'opacity-40'}`} loading="lazy" />
               <div className="space-y-2 p-2">
                 <input
                   className="field py-1.5 text-sm"

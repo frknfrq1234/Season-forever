@@ -8,6 +8,7 @@ import { friendlyError, unwrap } from '@/lib/api'
 import { formatDate, money, todayIn } from '@/lib/format'
 import { supabase } from '@/lib/supabase'
 import type { CategoryRow, FoodItemRow, Offer, RoomRow } from '@/lib/types'
+import { asset } from '@/lib/preview'
 import { Chip, ImageInput, PageTitle } from '../components'
 import { deleteRow, saveRow } from '../lib'
 
@@ -63,7 +64,7 @@ export default function Offers() {
         <ul className="grid gap-4 md:grid-cols-2">
           {offers.data.map((o) => (
             <li key={o.id} className="card flex gap-4 p-4">
-              {o.image_url && <img src={o.image_url} alt="" className="size-20 shrink-0 rounded-xl object-cover" />}
+              {o.image_url && <img src={asset(o.image_url)} alt="" className="size-20 shrink-0 rounded-xl object-cover" />}
               <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-2">
                   <p className="font-semibold text-forest-900">{o.title}</p>

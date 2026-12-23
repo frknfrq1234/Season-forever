@@ -9,6 +9,7 @@ import { friendlyError, rpc, unwrap } from '@/lib/api'
 import { money } from '@/lib/format'
 import { supabase } from '@/lib/supabase'
 import type { CategoryRow, FoodItemRow } from '@/lib/types'
+import { asset } from '@/lib/preview'
 import { useRole } from '../auth'
 import { Chip, ImageInput, PageTitle, SearchInput, Tabs } from '../components'
 import { deleteRow, saveRow } from '../lib'
@@ -115,7 +116,7 @@ export default function MenuAdmin() {
           {list.map((item) => (
             <li key={item.id} className="flex flex-wrap items-center gap-3 p-3 sm:flex-nowrap">
               {item.image_url ? (
-                <img src={item.image_url} alt="" className="size-16 shrink-0 rounded-xl object-cover" loading="lazy" />
+                <img src={asset(item.image_url)} alt="" className="size-16 shrink-0 rounded-xl object-cover" loading="lazy" />
               ) : (
                 <div className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-cream-200 text-ink-400">
                   <UtensilsCrossed className="size-5" />

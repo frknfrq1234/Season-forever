@@ -8,6 +8,7 @@ import { friendlyError, unwrap } from '@/lib/api'
 import { money, plural } from '@/lib/format'
 import { supabase } from '@/lib/supabase'
 import type { RoomRow } from '@/lib/types'
+import { asset, sitePath } from '@/lib/preview'
 import { Chip, ImagesInput, PageTitle } from '../components'
 import { deleteRow, saveRow } from '../lib'
 
@@ -58,7 +59,7 @@ export default function RoomsAdmin() {
         <ul className="grid gap-4 md:grid-cols-2">
           {rooms.data.map((room) => (
             <li key={room.id} className="card overflow-hidden">
-              {room.images[0] && <img src={room.images[0]} alt="" className="h-40 w-full object-cover" loading="lazy" />}
+              {room.images[0] && <img src={asset(room.images[0])} alt="" className="h-40 w-full object-cover" loading="lazy" />}
               <div className="p-4">
                 <div className="flex items-start justify-between gap-2">
                   <h2 className="text-2xl">{room.name}</h2>
@@ -80,7 +81,7 @@ export default function RoomsAdmin() {
                 </div>
                 <div className="mt-4 flex justify-end gap-2">
                   {room.is_active && (
-                    <a href={`/rooms/${room.slug}`} target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">
+                    <a href={sitePath(`/rooms/${room.slug}`)} target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">
                       <ExternalLink className="size-4" /> View
                     </a>
                   )}
